@@ -51,7 +51,8 @@ php artisan module:doctor --module=inventory   # runtime checks for one module (
 php artisan module:doctor --json          # machine-readable
 ```
 
-The command exits non-zero when any check is `failed` or `crashed`, so it doubles as a CI gate. JSON
+The command exits non-zero when any check is `failed` or `crashed`, or when `--module` names a module
+that is not registered (misspelled or switched off), so it doubles as a CI gate. JSON
 output carries a stable envelope:
 
 ```json

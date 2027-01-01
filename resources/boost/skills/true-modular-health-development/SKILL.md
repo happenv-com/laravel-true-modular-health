@@ -97,6 +97,8 @@ php artisan module:doctor --json              # machine-readable
 
 - Exit code is non-zero when any check is `failed` or `crashed` (`warning` and `skipped` pass), so
   it works as a CI or deploy gate.
+- `--module` with a name that is not registered (misspelled, or a module switched off) runs nothing:
+  the command prints `Module [x] is not registered.` on stderr and exits non-zero, also with `--json`.
 - An exception thrown by a check is caught and reported as `crashed` with its message.
 - JSON: `{"schema": {"name": "doctor", "version": 1}, "summary": {"ok", "warning", "failed", "crashed",
   "skipped"}, "modules": {"<module>": [{"check", "status", "message"}], "architecture": [...]}}`.
