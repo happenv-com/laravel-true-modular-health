@@ -6,6 +6,7 @@ namespace Happenv\LaravelTrueModular\Health\Commands;
 
 use Happenv\LaravelTrueModular\Health\Architecture\CycleCheck;
 use Happenv\LaravelTrueModular\Health\ModuleHealthChecks;
+use Happenv\LaravelTrueModular\ModuleSystem\ModuleManifestRepository;
 use Illuminate\Console\Command;
 use Spatie\Health\Checks\Check;
 use Throwable;
@@ -16,10 +17,17 @@ final class ModuleDoctorCommand extends Command
 
     protected $description = 'Report module runtime health (Spatie) and architecture health.';
 
-    public function handle(ModuleHealthChecks $moduleHealthChecks): int
+    public function handle(ModuleHealthChecks $moduleHealthChecks, ModuleManifestRepository $manifest): int
     {
         /** @var string|null $only */
         $only = $this->option('module');
+
+        if ($only !== null && $manifest->find($only) === null) {
+            // On stderr, so that --json never mixes text into stdout.
+            $this->output->getErrorStyle()->writeln(sprintf('<error>Module [%s] is not registered.</error>', $only));
+
+            return self::FAILURE;
+        }
 
         /** @var array<string, list<array{check: string, status: string, message: ?string}>> $groups */
         $groups = [];

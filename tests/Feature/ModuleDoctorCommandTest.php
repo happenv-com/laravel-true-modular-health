@@ -64,3 +64,20 @@ it('emits the doctor JSON envelope', function (): void {
         ->and($json['modules'])->toHaveKey('inventory')
         ->and($json['modules'])->toHaveKey('architecture');
 });
+
+it('fails when --module names a module that is not registered', function (): void {
+    bindAcyclicRegistry();
+    registerDoctorModule('acme/laravel-inventory', [PassingCheck::class]);
+
+    $this->artisan('module:doctor --module=inventroy')
+        ->assertFailed()
+        ->expectsOutputToContain('Module [inventroy] is not registered.')
+        ->doesntExpectOutputToContain('Architecture');
+});
+
+it('passes for a registered module without health checks', function (): void {
+    bindAcyclicRegistry();
+    registerDoctorModule('acme/laravel-billing', []);
+
+    $this->artisan('module:doctor --module=billing')->assertSuccessful();
+});
